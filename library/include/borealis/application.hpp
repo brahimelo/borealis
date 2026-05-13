@@ -101,6 +101,7 @@ class Application
     static void notify(std::string text);
 
     static void onGamepadButtonPressed(char button, bool repeating);
+    static bool triggerAction(Key key);
 
     /**
       * "Crashes" the app (displays a fullscreen CrashFrame)
@@ -202,6 +203,9 @@ class Application
     static void frame();
     static void clear();
     static void exit();
+    static void handleTouchInput();
+    static View* focusViewAtPoint(int x, int y);
+    static void tapViewAtPoint(int x, int y);
 
     /**
      * Handles actions for the currently focused view and

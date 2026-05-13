@@ -94,6 +94,7 @@ class BoxLayout : public View
     void draw(NVGcontext* vg, int x, int y, unsigned width, unsigned height, Style* style, FrameContext* ctx) override;
     View* getNextFocus(FocusDirection direction, View* currentView) override;
     View* getDefaultFocus() override;
+    View* getViewAt(int x, int y) override;
     void onChildFocusGained(View* child) override;
     void onChildFocusLost(View* child) override;
     void willAppear(bool resetState = false) override;

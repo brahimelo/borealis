@@ -184,6 +184,30 @@ View* Dropdown::getDefaultFocus()
     return this->list->getDefaultFocus();
 }
 
+View* Dropdown::getViewAt(int x, int y)
+{
+    if (!this->containsPoint(x, y))
+        return nullptr;
+
+    if (this->hint)
+    {
+        View* view = this->hint->getViewAt(x, y);
+
+        if (view)
+            return view;
+    }
+
+    if (this->list)
+    {
+        View* view = this->list->getViewAt(x, y);
+
+        if (view)
+            return view;
+    }
+
+    return View::getViewAt(x, y);
+}
+
 void Dropdown::open(std::string title, std::vector<std::string> values, ValueSelectedEvent::Callback cb, int selected)
 {
     Dropdown* dropdown = new Dropdown(title, values, cb, selected);

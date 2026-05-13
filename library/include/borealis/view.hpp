@@ -200,6 +200,7 @@ class View
     int getY();
     unsigned getWidth();
     unsigned getHeight(bool includeCollapse = true);
+    bool containsPoint(int x, int y);
 
     void setForceTranslucent(bool translucent);
 
@@ -365,6 +366,13 @@ class View
     virtual View* getNextFocus(FocusDirection direction, View* currentView)
     {
         return nullptr;
+    }
+
+    virtual View* getViewAt(int x, int y);
+
+    virtual bool onTap(int x, int y)
+    {
+        return false;
     }
 
     /**

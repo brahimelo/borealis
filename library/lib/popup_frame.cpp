@@ -129,6 +129,17 @@ View* PopupFrame::getDefaultFocus()
     return nullptr;
 }
 
+View* PopupFrame::getViewAt(int x, int y)
+{
+    if (!this->containsPoint(x, y))
+        return nullptr;
+
+    if (this->contentView)
+        return this->contentView->getViewAt(x, y);
+
+    return View::getViewAt(x, y);
+}
+
 void PopupFrame::open(std::string title, unsigned char* imageBuffer, size_t imageBufferSize, AppletFrame* contentView, std::string subTitleLeft, std::string subTitleRight)
 {
     PopupFrame* popupFrame = new PopupFrame(title, imageBuffer, imageBufferSize, contentView, subTitleLeft, subTitleRight);

@@ -127,6 +127,22 @@ View* ScrollView::getDefaultFocus()
     return this->contentView->getDefaultFocus();
 }
 
+View* ScrollView::getViewAt(int x, int y)
+{
+    if (!this->containsPoint(x, y))
+        return nullptr;
+
+    if (this->contentView)
+    {
+        View* view = this->contentView->getViewAt(x, y);
+
+        if (view)
+            return view;
+    }
+
+    return View::getViewAt(x, y);
+}
+
 void ScrollView::setContentView(View* view)
 {
     this->contentView = view;

@@ -33,6 +33,9 @@ class Hint : public BoxLayout
 {
   private:
     bool animate;
+    std::vector<Key> touchableKeys;
+    Key touchedKey = Key::A;
+    bool hasTouchedKey = false;
 
     GenericEvent::Subscription globalFocusEventSubscriptor;
     VoidEvent::Subscription globalHintsUpdateEventSubscriptor;
@@ -50,6 +53,8 @@ class Hint : public BoxLayout
     ~Hint();
 
     void rebuildHints(bool force = false);
+    View* getViewAt(int x, int y) override;
+    bool onTap(int x, int y) override;
 
     void willAppear(bool resetState = false) override;
     void willDisappear(bool resetState = false) override;

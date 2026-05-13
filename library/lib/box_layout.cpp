@@ -104,6 +104,22 @@ View* BoxLayout::getDefaultFocus()
     return nullptr;
 }
 
+View* BoxLayout::getViewAt(int x, int y)
+{
+    if (!this->containsPoint(x, y))
+        return nullptr;
+
+    for (auto it = this->children.rbegin(); it != this->children.rend(); ++it)
+    {
+        View* view = (*it)->view->getViewAt(x, y);
+
+        if (view)
+            return view;
+    }
+
+    return View::getViewAt(x, y);
+}
+
 View* BoxLayout::getNextFocus(FocusDirection direction, View* currentView)
 {
     void* parentUserData = currentView->getParentUserData();

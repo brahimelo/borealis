@@ -59,6 +59,8 @@ constexpr uint32_t WINDOW_HEIGHT = 720;
 #define DEFAULT_FPS 60
 #define BUTTON_REPEAT_DELAY 15
 #define BUTTON_REPEAT_CADENCY 5
+#define TOUCH_TAP_MAX_DISTANCE 24
+#define TOUCH_NAVIGATION_STEP 56
 
 // glfw code from the glfw hybrid app by fincs
 // https://github.com/fincs/hybrid_app
@@ -464,6 +466,8 @@ bool Application::mainLoop()
     }
 #endif
 
+    Application::handleTouchInput();
+
     // Gamepad
     if (!glfwGetGamepadState(GLFW_JOYSTICK_1, &Application::gamepad))
     {
@@ -662,6 +666,119 @@ void Application::onGamepadButtonPressed(char button, bool repeating)
         default:
             break;
     }
+}
+
+void Application::handleTouchInput()
+{
+#ifdef __SWITCH__
+    static bool touching         = false;
+    static bool moved            = false;
+    static int startX            = 0;
+    static int startY            = 0;
+    static int lastX             = 0;
+    static int lastY             = 0;
+    static int navigationAnchorY = 0;
+
+    if (Application::blockInputsTokens != 0)
+    {
+        touching = false;
+        moved    = false;
+        return;
+    }
+
+    HidTouchScreenState touchState = {};
+
+    if (hidGetTouchScreenStates(&touchState, 1) == 0 || touchState.count == 0)
+    {
+        if (touching && !moved && abs(lastX - startX) <= TOUCH_TAP_MAX_DISTANCE && abs(lastY - startY) <= TOUCH_TAP_MAX_DISTANCE)
+            Application::tapViewAtPoint(lastX, lastY);
+
+        touching = false;
+        moved    = false;
+        return;
+    }
+
+    const HidTouchState& touch = touchState.touches[0];
+    int touchX                = (int)roundf((float)touch.x * (float)Application::contentWidth / (float)WINDOW_WIDTH);
+    int touchY                = (int)roundf((float)touch.y * (float)Application::contentHeight / (float)WINDOW_HEIGHT);
+
+    if (!touching)
+    {
+        touching          = true;
+        moved             = false;
+        startX            = touchX;
+        startY            = touchY;
+        lastX             = touchX;
+        lastY             = touchY;
+        navigationAnchorY = touchY;
+
+        Application::focusViewAtPoint(touchX, touchY);
+        return;
+    }
+
+    lastX = touchX;
+    lastY = touchY;
+
+    if (abs(touchX - startX) > TOUCH_TAP_MAX_DISTANCE || abs(touchY - startY) > TOUCH_TAP_MAX_DISTANCE)
+        moved = true;
+
+    while (touchY - navigationAnchorY <= -TOUCH_NAVIGATION_STEP)
+    {
+        Application::navigate(FocusDirection::DOWN);
+        navigationAnchorY -= TOUCH_NAVIGATION_STEP;
+    }
+
+    while (touchY - navigationAnchorY >= TOUCH_NAVIGATION_STEP)
+    {
+        Application::navigate(FocusDirection::UP);
+        navigationAnchorY += TOUCH_NAVIGATION_STEP;
+    }
+#endif
+}
+
+View* Application::focusViewAtPoint(int x, int y)
+{
+    if (Application::viewStack.empty())
+        return nullptr;
+
+    View* root = Application::viewStack[Application::viewStack.size() - 1];
+    View* view = root ? root->getViewAt(x, y) : nullptr;
+
+    if (!view)
+        return nullptr;
+
+    if (view->getDefaultFocus())
+        Application::giveFocus(view);
+
+    return view;
+}
+
+void Application::tapViewAtPoint(int x, int y)
+{
+    if (Application::viewStack.empty())
+        return;
+
+    View* root = Application::viewStack[Application::viewStack.size() - 1];
+    View* view = root ? root->getViewAt(x, y) : nullptr;
+
+    if (!view)
+        return;
+
+    if (view->onTap(x, y))
+        return;
+
+    Application::focusViewAtPoint(x, y);
+
+    if (!view || Application::currentFocus != view)
+        return;
+
+    Application::currentFocus->playClickAnimation();
+    Application::handleAction(GLFW_GAMEPAD_BUTTON_A);
+}
+
+bool Application::triggerAction(Key key)
+{
+    return Application::handleAction(static_cast<char>(key));
 }
 
 View* Application::getCurrentFocus()

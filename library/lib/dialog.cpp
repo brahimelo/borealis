@@ -163,6 +163,30 @@ View* Dialog::getDefaultFocus()
     return nullptr;
 }
 
+View* Dialog::getViewAt(int x, int y)
+{
+    if (!this->containsPoint(x, y))
+        return nullptr;
+
+    if (this->verticalButtonsLayout)
+    {
+        View* view = this->verticalButtonsLayout->getViewAt(x, y);
+
+        if (view)
+            return view;
+    }
+
+    if (this->contentView)
+    {
+        View* view = this->contentView->getViewAt(x, y);
+
+        if (view)
+            return view;
+    }
+
+    return View::getViewAt(x, y);
+}
+
 bool Dialog::onCancel()
 {
     if (this->cancelable)

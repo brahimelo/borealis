@@ -193,6 +193,30 @@ View* AppletFrame::getDefaultFocus()
     return nullptr;
 }
 
+View* AppletFrame::getViewAt(int x, int y)
+{
+    if (!this->containsPoint(x, y))
+        return nullptr;
+
+    if (this->hint)
+    {
+        View* view = this->hint->getViewAt(x, y);
+
+        if (view)
+            return view;
+    }
+
+    if (this->contentView)
+    {
+        View* view = this->contentView->getViewAt(x, y);
+
+        if (view)
+            return view;
+    }
+
+    return View::getViewAt(x, y);
+}
+
 void AppletFrame::layout(NVGcontext* vg, Style* style, FontStash* stash)
 {
     // Icon

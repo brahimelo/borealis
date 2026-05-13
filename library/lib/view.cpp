@@ -50,6 +50,22 @@ float View::getAlpha(bool child)
     return this->alpha * (this->parent ? this->parent->getAlpha(true) : 1.0f);
 }
 
+bool View::containsPoint(int x, int y)
+{
+    if (this->hidden || this->alpha <= 0.0f || this->collapseState <= 0.0f)
+        return false;
+
+    return x >= this->x && y >= this->y && x < this->x + (int)this->width && y < this->y + (int)this->height;
+}
+
+View* View::getViewAt(int x, int y)
+{
+    if (!this->containsPoint(x, y))
+        return nullptr;
+
+    return this->getDefaultFocus() == this ? this : nullptr;
+}
+
 NVGcolor View::a(NVGcolor color)
 {
     NVGcolor newColor = color;

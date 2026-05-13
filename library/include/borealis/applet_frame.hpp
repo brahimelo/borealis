@@ -66,6 +66,7 @@ class AppletFrame : public View
 
     void draw(NVGcontext* vg, int x, int y, unsigned width, unsigned height, Style* style, FrameContext* ctx) override;
     View* getDefaultFocus() override;
+    View* getViewAt(int x, int y) override;
     virtual bool onCancel();
     void willAppear(bool resetState = false) override;
     void willDisappear(bool resetState = false) override;

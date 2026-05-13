@@ -61,6 +61,7 @@ class Dialog : public View
     void draw(NVGcontext* vg, int x, int y, unsigned width, unsigned height, Style* style, FrameContext* ctx) override;
     void layout(NVGcontext* vg, Style* style, FontStash* stash) override;
     View* getDefaultFocus() override;
+    View* getViewAt(int x, int y) override;
     virtual bool onCancel();
 
     /**

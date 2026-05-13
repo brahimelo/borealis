@@ -97,6 +97,8 @@ void Hint::rebuildHints(bool force)
 
     // Empty the layout and re-populate it with new Labels
     this->clear(true);
+    this->touchableKeys.clear();
+    this->hasTouchedKey = false;
 
     std::set<Key> addedKeys; // we only ever want one action per key
     View* focusParent = Application::getCurrentFocus();
@@ -134,8 +136,41 @@ void Hint::rebuildHints(bool force)
 
             Label* label = new Label(LabelStyle::HINT, hintText);
             this->addView(label);
+            this->touchableKeys.push_back(action.key);
         }
     }
+}
+
+View* Hint::getViewAt(int x, int y)
+{
+    if (!this->containsPoint(x, y))
+        return nullptr;
+
+    this->hasTouchedKey = false;
+
+    for (size_t i = 0; i < this->children.size() && i < this->touchableKeys.size(); i++)
+    {
+        View* view = this->children[i]->view;
+
+        if (!view->containsPoint(x, y))
+            continue;
+
+        this->touchedKey = this->touchableKeys[i];
+        this->hasTouchedKey = true;
+        return this;
+    }
+
+    return nullptr;
+}
+
+bool Hint::onTap(int x, int y)
+{
+    if (!this->hasTouchedKey)
+        return false;
+
+    Key key = this->touchedKey;
+    this->hasTouchedKey = false;
+    return Application::triggerAction(key);
 }
 
 Hint::~Hint()
